@@ -147,7 +147,7 @@ function frame(now) {
   }
   g.globalAlpha = 1;
   requestAnimationFrame(frame);
-
+}
 /* ---------- Interaction ---------- */
 const spinBtn = document.getElementById('spinBtn');
 // Once the portrait is fully revealed the galaxy fades away, leaving the portrait on black

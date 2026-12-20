@@ -1,0 +1,65 @@
+/* ---------- Tokens: black, white, light blue only ---------- */
+:root {
+  --black: #000;
+  --white: #fff;
+  --ice: #bfe6ff;
+  --ice-glow: rgba(150, 215, 255, .55);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; background: var(--black); color: var(--white); overflow-x: hidden; }
+
+#galaxy { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+
+/* ---------- Portrait + text ---------- */
+.stage {
+  position: relative; z-index: 2;
+  min-height: 100vh; min-height: 100svh;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 2vh 4vw 84px; text-align: center; pointer-events: none;
+}
+
+.portrait {
+  width: min(82vw, 440px, 56vh * 0.75 + 120px);
+  transform-style: preserve-3d;
+  transition: transform .25s ease-out;
+  /* black becomes transparent so the galaxy glows through the dark areas */
+  mix-blend-mode: screen;
+  filter: drop-shadow(0 0 18px var(--ice-glow)) drop-shadow(0 0 60px rgba(120, 190, 255, .25));
+  animation: breathe 6s ease-in-out infinite;
+}
+#portraitCanvas {
+  width: 100%; height: auto; display: block;
+  clip-path: inset(100% 0 0 0);               /* revealed bottom-to-top by .revealed */
+}
+.portrait.revealed #portraitCanvas { animation: reveal 4s cubic-bezier(.3, .6, .2, 1) forwards; }
+
+@keyframes reveal { to { clip-path: inset(0 0 0 0); } }
+@keyframes breathe { 50% { filter: drop-shadow(0 0 28px var(--ice-glow)) drop-shadow(0 0 90px rgba(120, 190, 255, .35)); } }
+
+@keyframes fadeUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+/* ---------- Buttons ---------- */
+.controls {
+  position: fixed; z-index: 3; left: 0; right: 0; bottom: max(20px, env(safe-area-inset-bottom));
+  display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; padding: 0 16px;
+}
+.btn {
+  font: 400 1rem "Cormorant Garamond", serif; letter-spacing: .14em;
+  padding: 13px 30px; border-radius: 999px; cursor: pointer;
+  color: var(--white); background: rgba(0, 0, 0, .55);
+  border: 1px solid var(--ice);
+  box-shadow: 0 0 18px var(--ice-glow), inset 0 0 14px rgba(150, 215, 255, .25);
+  backdrop-filter: blur(6px);
+  transition: transform .25s, box-shadow .25s, background .25s;
+}
+.btn:hover { transform: translateY(-2px) scale(1.04); background: rgba(150, 215, 255, .18); box-shadow: 0 0 32px var(--ice-glow), inset 0 0 18px rgba(150, 215, 255, .4); }
+.btn:active { transform: scale(.97); }
+.btn:focus-visible { outline: 2px solid var(--white); outline-offset: 3px; }
+.btn.ghost { border-color: rgba(191, 230, 255, .4); box-shadow: none; font-size: .9rem; padding: 13px 22px; }
+.btn.active { background: rgba(150, 215, 255, .22); }
+
+@media (prefers-reduced-motion: reduce) {
+  .portrait { animation: none; }
+  .portrait.revealed #portraitCanvas { animation-duration: .01s; }
+}

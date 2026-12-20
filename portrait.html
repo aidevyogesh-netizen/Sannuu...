@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>For You, Across the Galaxy</title>
+  <script>
+    // Only reachable through "Spin Galaxy" on the hearts screen.
+    // A refresh, a direct open or coming back via history starts the story from the beginning.
+    if (sessionStorage.getItem('fromHearts')) sessionStorage.removeItem('fromHearts');
+    else location.replace('index.html');
+    addEventListener('pageshow', e => { if (e.persisted) location.replace('index.html'); });
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:ital,wght@1,300&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Full-screen galaxy + floating stars -->
+  <canvas id="galaxy" aria-hidden="true"></canvas>
+
+  <main class="stage">
+    <figure class="portrait" id="portrait">
+      <canvas id="portraitCanvas" aria-label="Portrait built from tiny lines of text"></canvas>
+    </figure>
+  </main>
+
+  <nav class="controls">
+    <button id="spinBtn" class="btn">Spin Galaxy</button>
+    <button id="photoBtn" class="btn ghost">Change Photo</button>
+    <input type="file" id="photoInput" accept="image/*" hidden>
+  </nav>
+
+  <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1c262e">
+  <title>something for you, Sannuu</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500&family=Kalam:wght@300;400&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --cream: #efe7da;
+      --cream-dark: #e2d7c5;
+      --ink: #2e3842;
+      --ink-soft: #6a87a3;
+      --seal: #5b8cc4;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body { height: 100%; overflow: hidden; background: #1c262e; color: #fff; }
+    body { font-family: "Kalam", cursive; user-select: none; -webkit-user-select: none; }
+
+    /* ---------- Screens ---------- */
+    .screen {
+      position: fixed; inset: 0;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 24px max(18px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left));
+      opacity: 0; visibility: hidden; transition: opacity 1s ease, visibility 0s 1s;
+    }
+    .screen.active { opacity: 1; visibility: visible; transition: opacity 1s ease, visibility 0s; }
+
+    /* 1 — intro */
+    #intro { background: radial-gradient(ellipse at 50% 40%, #3b4b56 0%, #2a3740 55%, #1c262e 100%); cursor: pointer; }
+    #intro h1 {
+      font: 500 clamp(1.4rem, 6vw, 2.6rem) "Playfair Display", serif;
+      text-align: center; letter-spacing: -.01em; color: #f6f1ea;
+      text-shadow: 0 0 18px rgba(255, 255, 255, .25);
+      opacity: 0; transform: translateY(10px); filter: blur(6px);
+      transition: opacity 1.6s ease, transform 1.6s ease, filter 1.6s ease;
+    }
+    #intro.active h1.show { opacity: 1; transform: none; filter: none; }
+
+    /* 2 — envelope */
+    #envelopeScreen { background: radial-gradient(ellipse 60% 45% at 50% 40%, #4a5f74 0%, #27384a 45%, #141e28 100%); }
+    .envelope-wrap { animation: float 4.5s ease-in-out infinite; cursor: pointer; }
+    .envelope { position: relative; width: min(84vw, 380px); aspect-ratio: 380 / 250; perspective: 900px; }
+    .env-back {
+      position: absolute; inset: 0; border-radius: 12px; background: var(--cream-dark);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, .45), 0 0 80px rgba(170, 205, 240, .18);
+    }
+    .env-letter {
+      position: absolute; left: 6%; right: 6%; top: 6%; height: 88%;
+      background: #f7f2ea; border-radius: 6px;
+      transition: transform 1s cubic-bezier(.3, .7, .2, 1);
+      box-shadow: 0 -2px 10px rgba(0, 0, 0, .08);
+    }
+    .env-letter::before {
+      content: ""; position: absolute; left: 12%; right: 12%; top: 16%; height: 50%;
+      background: repeating-linear-gradient(#f7f2ea 0 12px, #d9e3ec 12px 13px); opacity: .8;
+    }
+    .env-front { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 12px; overflow: hidden; z-index: 2; }
+    .env-flap-shadow {
+      position: absolute; left: 0; right: 0; top: 0; height: 58%; z-index: 3;
+      transform-origin: top center; transform-style: preserve-3d;
+      transition: transform .8s cubic-bezier(.5, 0, .3, 1);
+      filter: drop-shadow(0 3px 3px rgba(0, 0, 0, .12));
+    }
+    .env-flap {
+      position: absolute; inset: 0; background: linear-gradient(180deg, #f3ecdf, #e9dfcf);
+      clip-path: polygon(0 0, 100% 0, 50% 100%); border-radius: 12px 12px 0 0;
+    }
+    .seal {
+      position: absolute; left: 50%; top: 52%; z-index: 4;
+      width: 17%; aspect-ratio: 1; transform: translate(-50%, -50%);
+      border-radius: 46% 54% 50% 50% / 52% 48% 52% 48%;
+      background: radial-gradient(circle at 38% 32%, #8db6e3 0%, var(--seal) 45%, #3d6ea6 100%);
+      box-shadow: 0 3px 8px rgba(0, 0, 0, .25), inset 0 -3px 6px rgba(0, 0, 0, .2), inset 0 2px 4px rgba(255, 255, 255, .3);
+      display: grid; place-items: center;
+      font: 500 clamp(1rem, 5vw, 1.5rem) "Playfair Display", serif; color: rgba(225, 238, 252, .85);
+      text-shadow: 0 -1px 0 rgba(0, 0, 0, .25);
+      transition: transform .5s ease, opacity .5s ease;
+    }
+    .seal::before { content: ""; position: absolute; inset: 14%; border-radius: 50%; border: 1.5px solid rgba(210, 228, 248, .5); }
+    .env-name {
+      position: absolute; left: 0; right: 0; top: 68%; z-index: 4; text-align: center;
+      font: 400 clamp(1.1rem, 5vw, 1.5rem) "Kalam", cursive; color: #5a5650; transition: opacity .4s;
+    }
+    .postmark {
+      position: absolute; right: 5%; bottom: 7%; width: 15%; aspect-ratio: 1; z-index: 4; border-radius: 50%;
+      border: 1.5px solid rgba(120, 115, 108, .45); box-shadow: inset 0 0 0 4px var(--cream), inset 0 0 0 5.5px rgba(120, 115, 108, .35);
+      transition: opacity .4s;
+    }
+    .open-me {
+      margin-top: 56px; font: 400 1.35rem "Kalam", cursive; color: #eef3f8;
+      text-shadow: 0 0 12px rgba(190, 220, 250, .6);
+      animation: breathe 2.4s ease-in-out infinite; transition: opacity .4s;
+    }
+
+    /* opening sequence */
+    .envelope.opening .seal { transform: translate(-50%, -50%) scale(1.25); opacity: 0; }
+    .envelope.opening .env-name, .envelope.opening .postmark { opacity: 0; }
+    .envelope.opening .env-flap-shadow { transform: rotateX(180deg); }
+    .envelope.flap-back .env-flap-shadow { z-index: 0; }
+    .envelope.flap-back .env-letter { z-index: 1; transform: translateY(-62%); }
+    #envelopeScreen.opening .open-me { opacity: 0; }
+    #envelopeScreen.opening .envelope-wrap { animation-play-state: paused; }
+
+    /* 3 — letter */
+    #letterScreen { background: radial-gradient(ellipse at 50% 35%, #2d3e4e 0%, #18232d 70%, #10181f 100%); gap: 22px; }
+    .letter {
+      width: min(92vw, 520px); max-height: calc(100svh - 150px); overflow-y: auto; -webkit-overflow-scrolling: touch;
+      padding: 26px 24px 22px; border-radius: 18px;
+      background:
+        radial-gradient(ellipse at 20% 10%, rgba(255, 255, 255, .55), transparent 60%),
+        linear-gradient(170deg, #f4eee4, #ebe3d6);
+      color: var(--ink); font: 300 clamp(1.02rem, 4.2vw, 1.16rem)/1.75 "Kalam", cursive;
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, .5), 0 0 26px rgba(180, 215, 245, .35), 0 24px 60px rgba(0, 0, 0, .5);
+      transform: translateY(40px) scale(.94); opacity: 0;
+      transition: transform 1.1s cubic-bezier(.2, .8, .2, 1), opacity 1.1s ease;
+      user-select: text; -webkit-user-select: text;
+    }
+    #letterScreen.active .letter { transform: none; opacity: 1; }
+    .letter .head { color: var(--ink-soft); font-size: 1.15em; margin-bottom: 10px; }
+    .letter p { margin-bottom: 14px; opacity: 0; transform: translateY(6px); transition: opacity .9s ease, transform .9s ease; }
+    .letter p.in { opacity: 1; transform: none; }
+    .letter .sign { text-align: right; color: #8a99a8; margin: 6px 4px 0 0; }
+    .feel-btn {
+      width: min(86vw, 480px); padding: 16px 20px; border: 0; border-radius: 999px; cursor: pointer;
+      font: 500 1.02rem -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #24323f;
+      background: linear-gradient(180deg, #d4ecfb, #a9d2ef);
+      box-shadow: 0 0 22px rgba(170, 215, 250, .55), inset 0 1px 0 rgba(255, 255, 255, .7);
+      opacity: 0; transform: translateY(12px); pointer-events: none;
+      transition: opacity .9s ease, transform .9s ease, box-shadow .3s;
+    }
+    .feel-btn.in { opacity: 1; transform: none; pointer-events: auto; animation: glow 2.6s ease-in-out infinite 1s; }
+    .feel-btn:active { transform: scale(.97); }
+
+    /* 4 — galaxy */
+    #finale { background: radial-gradient(ellipse 55% 45% at 50% 44%, #5d7487 0%, #3a4c5b 40%, #26333e 75%, #1d2731 100%); padding: 0; }
+    #sky { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+    .spin-btn {
+      position: absolute; left: 50%; bottom: max(28px, env(safe-area-inset-bottom)); z-index: 2;
+      font: 400 1.05rem "Kalam", cursive; letter-spacing: .08em; color: #fff;
+      padding: 12px 30px; border-radius: 999px; cursor: pointer;
+      background: rgba(10, 18, 26, .45); border: 1px solid #bfe3fa;
+      box-shadow: 0 0 18px rgba(150, 215, 255, .5), inset 0 0 14px rgba(150, 215, 255, .25);
+      backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+      opacity: 0; transform: translate(-50%, 12px); pointer-events: none;
+      transition: opacity 1.5s ease, transform 1.5s ease;
+    }
+    .spin-btn.in { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; animation: glow 2.6s ease-in-out infinite 1.5s; }
+    .spin-btn:active { transform: translate(-50%, 0) scale(.97); }
+    .fade-out { position: fixed; inset: 0; background: #000; opacity: 0; pointer-events: none; transition: opacity 1.2s ease; z-index: 50; }
+    .fade-out.on { opacity: 1; pointer-events: auto; }
+
+    @keyframes float { 50% { transform: translateY(-8px); } }
+    @keyframes breathe { 50% { opacity: .55; } }
+    @keyframes glow { 50% { box-shadow: 0 0 36px rgba(170, 215, 250, .85), inset 0 1px 0 rgba(255, 255, 255, .7); } }
+
+    @media (prefers-reduced-motion: reduce) {
+      .envelope-wrap, .open-me, .feel-btn.in { animation: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1. intro -->
+  <section class="screen active" id="intro" aria-label="Intro">
+    <h1>something for you, Sannuu 🌊</h1>
+  </section>
+
+  <!-- 2. envelope -->
+  <section class="screen" id="envelopeScreen" aria-label="Envelope">
+    <div class="envelope-wrap" id="envelopeBtn" role="button" tabindex="0" aria-label="Open the envelope">
+      <div class="envelope" id="envelope">
+        <div class="env-back"></div>
+        <div class="env-letter"></div>
+        <svg class="env-front" viewBox="0 0 380 250" preserveAspectRatio="none" aria-hidden="true">
+          <polygon points="0,0 190,140 0,250" fill="#ece3d4"/>
+          <polygon points="380,0 190,140 380,250" fill="#ece3d4"/>
+          <polygon points="0,250 190,118 380,250" fill="#f1e9dc"/>
+          <path d="M0,250 L190,118 L380,250 M0,0 L190,140 L380,0" fill="none" stroke="rgba(150,140,125,.35)" stroke-width="1"/>
+        </svg>
+        <div class="env-flap-shadow"><div class="env-flap"></div></div>
+        <div class="seal">S</div>
+        <div class="env-name">Sannuu</div>
+        <div class="postmark"></div>
+      </div>
+    </div>
+    <div class="open-me">open me</div>
+  </section>
+
+  <!-- 3. letter — edit the words here -->
+  <section class="screen" id="letterScreen" aria-label="Letter">
+    <article class="letter" id="letter">
+      <p class="head">Sannuu, this is for you</p>
+      <p>Sannuu 🌊</p>
+      <p>You have this look 👀 the quiet one, when you're lost in your thoughts and don't know I'm watching. I could stare at it for hours and still not get bored 🙈</p>
+      <p>Whenever I look into your eyes 👀💙, there's so much I feel, but somehow words never seem enough to explain it. I don't know how to describe that feeling… I just wish I could let you see what my heart feels in those moments. 🥹✨</p>
+      <p>I'm not a poet ✍️ but I wanted you to have something that stays, even when we're miles apart 🌙</p>
+      <p>Tap below 👇💙 This is you, the way I see you.</p>
+      <p class="sign">yours, always 💙</p>
+    </article>
+    <button class="feel-btn" id="feelBtn">tap if you feel it too 💙</button>
+  </section>
+
+  <!-- 4. hearts, doves & a turning galaxy -->
+  <section class="screen" id="finale" aria-label="Hearts and doves around a galaxy">
+    <canvas id="sky"></canvas>
+    <button class="spin-btn" id="spinBtn">Spin Galaxy ✨</button>
+  </section>
+  <div class="fade-out" id="fadeOut"></div>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const wait = ms => new Promise(r => setTimeout(r, ms));
+function show(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === id));
+}
+
+// Coming back with the browser's back button would show the last screen: start fresh instead
+addEventListener('pageshow', e => { if (e.persisted) location.reload(); });
+
+/* ---------- 1 → 2 ---------- */
+let introDone = false;
+function leaveIntro() {
+  if (introDone) return; introDone = true;
+  show('envelopeScreen');
+}
+setTimeout(() => $('intro').querySelector('h1').classList.add('show'), 300);
+setTimeout(leaveIntro, 3800);
+$('intro').addEventListener('click', leaveIntro);
+
+/* ---------- 2 → 3 ---------- */
+let opened = false;
+async function openEnvelope() {
+  if (opened) return; opened = true;
+  const env = $('envelope');
+  $('envelopeScreen').classList.add('opening');
+  env.classList.add('opening');            // seal pops, flap swings open
+  await wait(700);
+  env.classList.add('flap-back');          // flap goes behind, letter rises out
+  await wait(1200);
+  show('letterScreen');
+  revealLetter();
+}
+$('envelopeBtn').addEventListener('click', openEnvelope);
+$('envelopeBtn').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openEnvelope(); } });
+
+async function revealLetter() {
+  await wait(700);
+  for (const p of $('letter').querySelectorAll('p')) { p.classList.add('in'); await wait(420); }
+  $('feelBtn').classList.add('in');
+}
+
+/* ---------- 3 → 4 ---------- */
+$('feelBtn').addEventListener('click', () => {
+  if (navigator.vibrate) navigator.vibrate(30);
+  show('finale');
+  startSky();
+  setTimeout(() => $('spinBtn').classList.add('in'), 6500);
+});
+
+/* ---------- 4 → portrait: spin the galaxy, her picture builds from text ---------- */
+$('spinBtn').addEventListener('click', e => {
+  e.stopPropagation();
+  $('fadeOut').classList.add('on');
+  sessionStorage.setItem('fromHearts', '1');
+  setTimeout(() => { location.href = 'portrait.html?spin=1'; }, 1200);
+});
+
+/* ---------- 4: galaxy + hearts + doves ---------- */
+const sky = $('sky'), ctx = sky.getContext('2d');
+let W = 0, H = 0, DPR = 1, GR = 0, CX = 0, CY = 0;
+const rand = (a, b) => a + Math.random() * (b - a);
+const gauss = () => (Math.random() + Math.random() + Math.random() - 1.5) / 1.5;
+
+function resize() {
+  DPR = Math.min(devicePixelRatio || 1, 2);
+  W = sky.width = innerWidth * DPR; H = sky.height = innerHeight * DPR;
+  CX = W / 2; CY = H * 0.46;
+  GR = Math.min(W, H) * 0.25;
+}
+addEventListener('resize', resize);
+
+// sprites (pre-rendered once for smooth animation)
+function heartSprite(size) {
+  const pad = size * 0.5, c = document.createElement('canvas');
+  c.width = c.height = size + pad * 2;
+  const x = c.getContext('2d'), s = size / 32;
+  x.translate(pad, pad); x.scale(s, s);
+  x.beginPath();
+  x.moveTo(16, 29);
+  x.bezierCurveTo(6, 22, 0, 16, 0, 9.5);
+  x.bezierCurveTo(0, 4, 4, 0, 8.6, 0);
+  x.bezierCurveTo(12, 0, 14.6, 2, 16, 4.6);
+  x.bezierCurveTo(17.4, 2, 20, 0, 23.4, 0);
+  x.bezierCurveTo(28, 0, 32, 4, 32, 9.5);
+  x.bezierCurveTo(32, 16, 26, 22, 16, 29);
+  x.closePath();
+  x.shadowColor = 'rgba(255, 236, 222, .85)'; x.shadowBlur = 10 / s;
+  const g = x.createLinearGradient(0, 0, 32, 30);
+  g.addColorStop(0, '#fff6ee'); g.addColorStop(1, '#efd9cf');
+  x.fillStyle = g; x.fill();
+  return c;
+}
+function doveSprite(size, flip) {
+  const c = document.createElement('canvas'); c.width = c.height = size * 1.6;
+  const x = c.getContext('2d');
+  x.translate(c.width / 2, c.height / 2);
+  if (flip) x.scale(-1, 1);
+  x.font = `${size}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;
+  x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.shadowColor = 'rgba(255, 255, 255, .6)'; x.shadowBlur = size * 0.25;
+  x.fillText('🕊️', 0, 0);
+  return c;
+}
+let HEART, DOVE_L, DOVE_R;
+
+// galaxy particles
+const stars = [];
+for (let i = 0; i < 1700; i++) {
+  const core = Math.random() < 0.2;
+  const r = core ? Math.abs(gauss()) * 0.18 : 0.08 + Math.pow(Math.random(), 1.2) * 0.92;
+  const arm = i % 2;
+  const a = core ? rand(0, 6.283) : arm * Math.PI + r * 5 + gauss() * (0.18 + r * 0.25);
+  stars.push({ r, a, s: rand(0.5, 1.6), o: rand(0.35, 1), tw: rand(0, 6.283) });
+}
+const bgStars = Array.from({ length: 90 }, () => ({ x: Math.random(), y: Math.random(), s: rand(.3, 1.1), p: rand(0, 6.283) }));
+
+// floating hearts & doves
+const floaters = [];
+function spawn(x = CX, y = CY, burst = false) {
+  const isDove = Math.random() < 0.42;
+  const ang = rand(0, 6.283);
+  const sp = (burst ? rand(50, 120) : rand(18, 45)) * DPR;
+  floaters.push({
+    dove: isDove, x, y,
+    vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp - rand(4, 14) * DPR,
+    size: (isDove ? rand(0.75, 1.1) : rand(0.55, 1.25)) * DPR,
+    age: 0, life: rand(9, 15), ph: rand(0, 6.283), rot: rand(-.25, .25),
+  });
+}
+
+let started = false, last = 0, t = 0, spawnClock = 0;
+function startSky() {
+  if (started) return; started = true;
+  resize();
+  HEART = heartSprite(48 * DPR);
+  DOVE_L = doveSprite(56 * DPR, false);
+  DOVE_R = doveSprite(56 * DPR, true);
+  for (let i = 0; i < 14; i++) spawn(CX, CY, true);
+  sky.addEventListener('pointerdown', e => {
+    const r = sky.getBoundingClientRect();
+    const px = (e.clientX - r.left) * DPR, py = (e.clientY - r.top) * DPR;
+    for (let i = 0; i < 6; i++) spawn(px, py, true);
+  });
+  last = performance.now();
+  requestAnimationFrame(frame);
+}
+
+function frame(now) {
+  const dt = Math.min((now - last) / 1000, 0.05); last = now; t += dt;
+  ctx.clearRect(0, 0, W, H);
+
+  // faint background stars
+  for (const b of bgStars) {
+    ctx.globalAlpha = 0.25 + 0.25 * Math.sin(t * 1.4 + b.p);
+    ctx.fillStyle = '#fff';
+    ctx.beginPath(); ctx.arc(b.x * W, b.y * H, b.s * DPR, 0, 6.283); ctx.fill();
+  }
+
+  // soft core glow
+  ctx.globalAlpha = 1;
+  const glow = ctx.createRadialGradient(CX, CY, 0, CX, CY, GR * 1.2);
+  glow.addColorStop(0, 'rgba(255,255,255,.75)');
+  glow.addColorStop(0.08, 'rgba(210,230,250,.35)');
+  glow.addColorStop(0.5, 'rgba(160,195,230,.08)');
+  glow.addColorStop(1, 'rgba(160,195,230,0)');
+  ctx.fillStyle = glow;
+  ctx.save(); ctx.translate(CX, CY); ctx.scale(1, 0.45); ctx.translate(-CX, -CY);
+  ctx.beginPath(); ctx.arc(CX, CY, GR * 1.2, 0, 6.283); ctx.fill(); ctx.restore();
+
+  // turning spiral galaxy (tilted, inner parts spin faster)
+  ctx.globalCompositeOperation = 'lighter';
+  for (const p of stars) {
+    const a = p.a - t * (0.35 + 0.5 * (1 - p.r));
+    const x = CX + Math.cos(a) * p.r * GR;
+    const y = CY + Math.sin(a) * p.r * GR * 0.36;
+    ctx.globalAlpha = p.o * (0.55 + 0.45 * Math.sin(t * 3 + p.tw)) * (1 - p.r * 0.5);
+    ctx.fillStyle = p.r < 0.2 ? '#ffffff' : '#d9ecff';
+    ctx.fillRect(x, y, p.s * DPR, p.s * DPR);
+  }
+  ctx.globalCompositeOperation = 'source-over';
+
+  // keep hearts & doves gently flowing out of the galaxy
+  spawnClock += dt;
+  if (spawnClock > 0.65 && floaters.length < 30) { spawnClock = 0; spawn(); }
+
+  for (let i = floaters.length - 1; i >= 0; i--) {
+    const f = floaters[i];
+    f.age += dt;
+    f.vx *= 0.992; f.vy *= 0.992;
+    const minSp = 14 * DPR, sp = Math.hypot(f.vx, f.vy);
+    if (sp < minSp) { f.vx *= minSp / sp; f.vy *= minSp / sp; }
+    f.x += f.vx * dt; f.y += f.vy * dt + Math.sin(t * 2 + f.ph) * 0.35 * DPR;
+
+    const fadeIn = Math.min(f.age / 0.8, 1);
+    const fadeOut = Math.min((f.life - f.age) / 1.5, 1);
+    const out = f.x < -80 * DPR || f.x > W + 80 * DPR || f.y < -80 * DPR || f.y > H + 80 * DPR;
+    if (fadeOut <= 0 || out) { floaters.splice(i, 1); continue; }
+
+    ctx.globalAlpha = Math.max(0, fadeIn * fadeOut) * 0.95;
+    const img = f.dove ? (f.vx > 0 ? DOVE_R : DOVE_L) : HEART;
+    const grow = 0.6 + 0.4 * fadeIn;
+    const w = img.width * f.size * grow / DPR * (f.dove ? 0.75 : 0.85);
+    ctx.save();
+    ctx.translate(f.x, f.y);
+    ctx.rotate(f.dove ? Math.sin(t * 3 + f.ph) * 0.08 : f.rot + Math.sin(t * 1.2 + f.ph) * 0.1);
+    ctx.drawImage(img, -w / 2, -w / 2, w, w);
+    ctx.restore();
+  }
+  ctx.globalAlpha = 1;
+  requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
